@@ -73,9 +73,23 @@ class Site(BaseHTTPRequestHandler):
         pass  # ne garde aucune trace des visiteurs
 
 
+def probe_ip():  # TEMPORAIRE : trouver l'adresse de sortie de l'hebergeur
+    from collections import Counter
+    seen = Counter()
+    for _ in range(40):
+        try:
+            with urllib.request.urlopen("https://checkip.amazonaws.com", timeout=10) as answer:
+                seen[answer.read().decode().strip()] += 1
+        except OSError as error:
+            seen[type(error).__name__] += 1
+        time.sleep(0.5)
+    print("SORTIE", dict(seen), flush=True)
+
+
 if __name__ == "__main__":
     port = os.environ.get("PORT")
     address = ("0.0.0.0", int(port)) if port else ("127.0.0.1", 8765)
     threading.Thread(target=refresh_forever, daemon=True).start()
+    threading.Thread(target=probe_ip, daemon=True).start()
     print(f"Site ouvert : http://localhost:{address[1]}", flush=True)
     ThreadingHTTPServer(address, Site).serve_forever()
