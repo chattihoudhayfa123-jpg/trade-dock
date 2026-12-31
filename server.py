@@ -18,6 +18,9 @@ SOURCE_NAME, SOURCE_LINK = "FruitTradeCalc", "https://fruittradecalc.org"
 PERIOD_S, RETRY_S = 30 * 60, 60
 FIELDS = ("slug", "name", "category", "value", "perm_value", "demand", "trend", "aliases")
 PAGE = Path(__file__).with_name("index.html")
+TYPES = {".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
+FILES = {"/img/" + f.name: (TYPES[f.suffix], f.read_bytes())
+         for f in Path(__file__).with_name("img").iterdir() if f.suffix in TYPES}
 
 latest = None  # derniere liste valable, deja en JSON
 
@@ -50,6 +53,8 @@ class Site(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             self.reply(200, "text/html; charset=utf-8", PAGE.read_bytes())
+        elif path in FILES:
+            self.reply(200, *FILES[path], "public, max-age=86400")
         elif path == "/api/values.json" and latest:
             self.reply(200, "application/json; charset=utf-8", latest)
         elif path == "/api/values.json":
@@ -59,11 +64,11 @@ class Site(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
-    def reply(self, code, kind, body):
+    def reply(self, code, kind, body, cache="no-cache"):
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         if self.command != "HEAD":

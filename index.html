@@ -4,199 +4,360 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trade Dock</title>
-<meta name="description" content="Weigh a Blox Fruits trade before you accept it. Free, unofficial list of item values and demand out of 10.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98a1b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v16M7 20h10M4 8l16-3M4 8l-2 6h5zM20 5l-3 6h5z'/></svg>">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<meta name="description" content="Check a Blox Fruits trade before you accept it. Free fan-made calculator with community values and demand out of 10.">
+<meta name="theme-color" content="#0d1a1c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23bd4318' d='M0 0h16v16H0z'/><path fill='%231d7a58' d='M10 0h6v16H6z'/></svg>">
+<link rel="preload" href="/img/familjen.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;
---page:light-dark(#f4f7f7,#0c1112);--card:light-dark(#fff,#131a1b);--raised:light-dark(#e9eeee,#1c2526);
---text:light-dark(#121b1c,#ebf0ef);--second:light-dark(#48585a,#a4b1b1);--muted:light-dark(#5f6f71,#839192);
---line:light-dark(rgb(18 27 28/.1),rgb(235 240 239/.09));--accent:light-dark(#8f5a00,#f0b445);
---ease:cubic-bezier(.22,1,.36,1)}
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(/img/familjen.woff2) format("woff2")}
+@property --seam{syntax:"<percentage>";inherits:true;initial-value:50%}
+:root{color-scheme:dark;scroll-behavior:smooth;
+--ink:#0d1a1c;--tile:#162729;--raised:#203437;--text:#f3f5ef;--second:#b3c1bf;--line:#2c4245;
+--give:#bd4318;--get:#1d7a58;--gold:#f6b13d;--ease:cubic-bezier(.23,1,.32,1);--pad:clamp(16px,4vw,64px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--text);font:15px/22px Figtree,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-h1,h2,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
-.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
-nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
-.logo svg{width:20px;height:20px;color:var(--accent)}
-nav a{color:var(--second);text-decoration:none}nav a:hover{color:var(--text)}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-block:24px 32px}
-h1{font-size:clamp(36px,4.6vw,56px);line-height:1.06;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
-.hero p{margin-top:16px;font-size:18px;line-height:28px;color:var(--second);max-width:36rem}
-.result{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
-#verdict{font-size:28px;line-height:32px;font-weight:500}
-#detail{margin-top:4px;font-size:15px;line-height:22px;color:var(--second)}
-.scene{display:block;width:100%;height:auto;border-radius:16px}
-.scene g{transition:transform 420ms var(--ease)}
-.scene text{font:500 17px Figtree,"Segoe UI",sans-serif;fill:#eef6f5}
-.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.side dl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.side dt{font-weight:500}.side dd{color:var(--second)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:40px;align-items:center;color:var(--muted)}
-button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--raised);height:40px;padding:0 12px}
-button{font-weight:500;cursor:pointer;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
-button:hover{border-color:var(--muted)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chips button{display:flex;align-items:center;gap:8px}
-.chips svg{width:16px;height:16px;color:var(--muted);flex:none}
-.under{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;min-height:40px;color:var(--second)}
-main{padding-block:64px}
-.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
-h2{font-size:32px;line-height:36px;font-weight:500}
-.head p{margin-top:8px;color:var(--second)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools input{width:220px}
-.row{display:grid;grid-template-columns:40px minmax(0,1fr) 168px 104px 104px 136px;gap:0 16px;align-items:center;padding:0 16px}
-.names{margin-top:24px;height:40px;color:var(--muted);font-size:14px}
-#list{background:var(--card);border:1px solid var(--line);border-radius:14px}
-#list .row{height:64px}#list .row+.row{border-top:1px solid var(--line)}
-.row>svg{width:40px;height:40px}
-.name{font-weight:500}.name small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--muted)}
-.num{text-align:right}.val{font-size:17px;font-weight:600}.perm{color:var(--second)}
-.dem{display:flex;align-items:center;gap:12px}
-.dem i{flex:1;height:4px;border-radius:2px;background:var(--raised)}
-.dem i::before{content:"";display:block;height:4px;border-radius:2px;width:calc(var(--d)*10%);background:var(--muted)}
-.dem span{width:40px;text-align:right;color:var(--second)}
-.top i::before{background:var(--accent)}.top span{color:var(--accent);font-weight:600}
-.act{display:flex;gap:8px}.act button{flex:1;padding:0}
-#empty{padding:32px 16px;color:var(--second)}
-footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--second)}
-footer p{max-width:44rem}footer p+p{margin-top:8px}footer a{color:var(--text)}
+body{margin:0;background:var(--ink);color:var(--text);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:680;letter-spacing:-.015em;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,64px)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+section{padding:clamp(72px,9vw,136px) var(--pad) 0}
+.lead{margin-top:20px;color:var(--second);font-size:clamp(18px,1.5vw,21px);max-width:38em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:860px){
-.hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:16px}
-.names{display:none}#list{margin-top:24px}
-#list .row{height:auto;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;padding:16px}
-.dem{grid-column:1/-1;order:1}.act{grid-column:1/-1;order:2}
-.perm{display:none}.tools{width:100%}.tools label{flex:1 1 140px}.tools label:first-child{flex-basis:100%}
-.tools input,.tools select{width:100%}
-button,input,select{height:44px}input,select{font-size:16px}}
-@media(max-width:480px){.sides{gap:8px}.side{padding:12px}.chips button{width:100%;justify-content:space-between}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button,input,select{font:inherit;color:inherit;border-radius:0;border:0;background:var(--raised);height:48px;padding:0 16px}
+button{cursor:pointer;font-weight:560;transition:background-color 160ms var(--ease)}
+button:disabled{opacity:.4;cursor:default}
+button:not(:disabled):hover{background:#2b464a}
+.cta{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 28px;background:var(--gold);color:#23160a;font-weight:620;font-size:19px;text-decoration:none;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:clip-path 220ms var(--ease),background-color 160ms var(--ease)}
+.cta:hover,button.cta:not(:disabled):hover{background:#ffc45f;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.cta:focus-visible{outline-offset:-6px;outline-color:#23160a}
+
+.open{position:relative;display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);grid-template-rows:auto 1fr auto;height:clamp(560px,82svh,800px)}
+nav{grid-area:1/1/2/3;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px var(--pad)}
+nav strong{font-size:24px;font-weight:680;letter-spacing:-.015em}
+nav ul{display:flex;background:var(--ink)}
+nav li a{display:block;padding:12px 16px;text-decoration:none}nav li a:hover{color:var(--gold)}
+.open>img{grid-area:1/2/4/3;width:100%;height:100%;object-fit:cover;object-position:78% 30%}
+.say{grid-area:2/1/3/2;padding:0 40px 40px var(--pad);align-self:end}
+.say p{font-size:clamp(18px,1.6vw,23px);line-height:1.4;max-width:25em;margin-bottom:28px}
+h1{grid-area:3/1/4/3;justify-self:start;z-index:1;background:var(--ink);font-size:clamp(46px,9.6vw,148px);line-height:.98;padding:24px 36px 28px var(--pad)}
+
+#calculator{padding:0;scroll-margin-top:0}
+.duel{position:relative;display:flex;justify-content:space-between;height:clamp(144px,17vw,248px);background:var(--give);--seam:50%;transition:--seam 520ms var(--ease)}
+.duel::before{content:"";position:absolute;inset:0;background:var(--get);clip-path:polygon(calc(var(--seam) + 2.5%) 0,100% 0,100% 100%,calc(var(--seam) - 2.5%) 100%)}
+.camp{position:relative;display:flex;align-items:center;gap:clamp(12px,2vw,32px)}
+.camp:last-child{flex-direction:row-reverse;text-align:right}
+.face{height:100%;aspect-ratio:1;overflow:hidden;background:var(--ink);flex:none}
+.face img{width:100%;height:100%;object-fit:cover;transform:scale(1.14)}
+.face:empty{background:rgb(13 26 28/.3)}
+.camp h3{font-size:clamp(16px,1.6vw,22px);font-weight:520;letter-spacing:0}
+.camp p{font-size:clamp(24px,4vw,60px);font-weight:680;letter-spacing:-.015em;line-height:1.1}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;padding:32px var(--pad) 0}
+#verdict{font-size:clamp(38px,5.6vw,84px);font-weight:680;letter-spacing:-.015em;line-height:1}
+#detail,#note{color:var(--second)}
+#detail{margin-top:12px;font-size:19px;min-height:1.5em}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px);padding:32px var(--pad) 0}
+.side p{display:flex;justify-content:space-between;gap:12px;border-top:4px solid var(--c);padding-top:12px}
+.side p span+span{color:var(--second)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.slot{height:auto;padding:0;background:var(--tile);text-align:left;display:flex;flex-direction:column;font-size:15px;line-height:1.2}
+.slot .pic{width:100%}
+.slot b{font-weight:520;padding:8px 8px 0}.slot small{font-size:14px;color:var(--second);padding:4px 8px 10px;margin-top:auto}
+.slot.free{aspect-ratio:3/4;align-items:center;justify-content:center;font-size:17px;box-shadow:inset 0 0 0 1px var(--line);background:none}
+.slot.free::before{content:"+";font-size:36px;line-height:1;font-weight:400;color:var(--second)}
+#note{padding:20px var(--pad) 0}
+
+.pic{display:block;aspect-ratio:1;object-fit:contain;background:#0a1416;flex:none}
+span.pic{display:grid;place-items:center;text-align:center;color:var(--second);font-size:16px;line-height:1.2;padding:8px;overflow:hidden}
+
+.read{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,104px);align-items:center;margin-top:48px}
+.read>div>.pic,.read>div>div>.pic{width:100%}
+.read dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:24px 0}
+.read dl>div+div{border-top:1px solid var(--line)}
+.read dt{font-size:28px;font-weight:680;letter-spacing:-.015em}
+.read dd{color:var(--second);max-width:32em}.read dd:nth-of-type(1){font-size:clamp(28px,3.4vw,48px);line-height:1;font-weight:680;color:var(--gold);letter-spacing:-.015em}
+.read dd:nth-of-type(2){grid-column:1}
+
+.want{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:48px}
+.want li:first-child{grid-area:1/1/3/3}
+.want li{grid-column:auto;position:relative}
+.want .pic{width:100%}
+.want h3{font-size:19px;margin-top:12px}.want p{color:var(--second)}
+.want li:first-child h3{font-size:clamp(28px,3vw,44px);margin-top:16px}
+
+.swap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(24px,4vw,64px);margin-top:48px;align-items:start}
+.swap>div:first-child .pic{width:100%}
+.swap>div:first-child h3{font-size:28px;margin-top:16px}.swap>div:first-child p{color:var(--second)}.swap>div:first-child button{width:100%;margin-top:16px}
+#near li{display:grid;grid-template-columns:72px minmax(0,1fr) 96px 72px 120px auto;gap:20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#near .pic{width:72px}#near h3{font-size:21px}#near span{color:var(--second)}#near strong{font-weight:620;font-size:21px}
+
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px 48px;flex-wrap:wrap}
+.head p{color:var(--second);margin-top:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{width:220px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:32px 12px;margin-top:40px}
+#list[hidden]{display:none}
+#list li{display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 340px}
+#list .pic{width:100%}
+#list h3{font-size:18px;margin-top:12px;letter-spacing:0;font-weight:560;line-height:1.2}
+#list strong{font-size:26px;line-height:1.2;font-weight:680;margin-top:auto;padding-top:4px}
+#list p{color:var(--second);font-size:16px}#list .hot{color:var(--gold)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.act button{padding:0;height:44px;background:var(--tile);box-shadow:inset 0 -3px var(--c)}
+.act button:not(:disabled):hover{background:var(--c)}
+.g{--c:var(--give)}.r{--c:var(--get)}
+#empty{margin-top:32px;color:var(--second)}
+
+#safe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;margin-top:clamp(72px,9vw,136px);background:#1b1226}
+#safe img{width:100%;height:100%;min-height:440px;object-fit:cover;object-position:40% 40%}
+#safe>div{padding:clamp(40px,6vw,96px) var(--pad)}
+#safe li{font-size:clamp(19px,1.7vw,24px);line-height:1.4;margin-top:24px;max-width:26em}
+#safe li b{font-weight:680;display:block}#safe li span{color:#cbbfd9}
+
+#discord{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+
+.credits{margin-top:48px}
+.credits li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 48px;padding:28px 0;border-top:1px solid var(--line)}
+.credits h3{font-size:28px}.credits h3+a{display:inline-block;margin-top:8px}
+.credits p{color:var(--second);max-width:42em}
+footer{padding:40px var(--pad) 120px;color:var(--second)}
+
+dialog{width:min(840px,100% - 32px);height:min(720px,100% - 32px);padding:0;border:0;background:var(--tile);color:var(--text)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(4 10 11/.75)}
+.bar{display:flex;gap:8px;padding:16px;border-top:6px solid var(--c)}
+.bar label{flex:1}.bar input{width:100%}
+#picks{flex:1;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;padding:4px 16px 16px;align-content:start}
+#picks button{height:auto;padding:0 0 8px;background:none;display:flex;flex-direction:column;text-align:left;font-size:16px;line-height:1.2}
+#picks button:hover{background:var(--raised)}
+#picks .pic{width:100%;margin-bottom:8px}#picks small{color:var(--second);font-size:15px;margin-top:2px}
+#picks button>b,#picks small{padding-inline:4px;font-weight:520}
+
+#mini{position:fixed;z-index:3;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px var(--pad);background:var(--raised);transition:transform 240ms var(--ease),visibility 240ms}
+#mini.off{transform:translateY(100%);visibility:hidden}
+#mini strong{display:block;font-size:20px;line-height:1.2;font-weight:680}#mini span{color:var(--second);font-size:16px}
+#mini .cta{height:48px;padding:0 20px;font-size:17px;flex:none}
+
+@media(max-width:900px){
+.sides{grid-template-columns:minmax(0,1fr);gap:28px}
+.want{grid-template-columns:repeat(3,minmax(0,1fr))}.want li:first-child{grid-area:auto}.want li:first-child h3{font-size:19px;margin-top:12px}
+.want li:nth-child(7){display:none}
+#near li{grid-template-columns:64px minmax(0,1fr) auto;gap:4px 16px}#near .pic{width:64px;grid-row:1/3}#near li>span{grid-column:2;grid-row:2}#near li>strong{grid-column:3;grid-row:1}#near li>.dem{display:none}#near button{grid-column:3;grid-row:2;height:44px}
+#safe{grid-template-columns:minmax(0,1fr)}#safe img{height:320px;min-height:0;object-position:50% 25%}
+.tools{width:100%}.tools label{flex:1 1 140px}.tools label:first-child{flex-basis:100%}.tools input,.tools select{width:100%}
+.slot.free{aspect-ratio:1}}
+@media(max-width:700px){
+.open{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto min(41svh,340px) auto auto}
+nav{grid-area:1/1/2/2;padding:8px 6px 8px var(--pad);gap:8px}nav strong{font-size:20px}nav li a{padding:12px 9px;font-size:16px}nav .opt{display:none}
+.open>img{grid-area:2/1/4/2;height:min(41svh,340px);object-position:88% 30%}
+h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16px 20px 12px var(--pad);max-width:78%}
+.say{grid-area:4/1/5/2;padding:0 var(--pad) 32px}.say p{margin-bottom:20px}.say .cta{width:100%}
+.duel{height:172px}.camp,.camp:last-child{flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:8px}.camp:last-child{align-items:flex-end}
+.face{height:96px}.camp div:last-child{padding-inline:12px}
+.verdict{padding-top:24px}
+.read,.swap{grid-template-columns:minmax(0,1fr);margin-top:32px}
+.want,.credits{margin-top:32px}
+.read .pic{max-width:240px}
+.swap>div:first-child{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px}.swap>div:first-child .pic{grid-row:1/4}.swap>div:first-child h3{margin:0;align-self:end}.swap>div:first-child button{margin-top:8px;width:auto;justify-self:start}
+#picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.credits li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}:root{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<nav>
-  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8l16-3M4 8l-2 6h5zM20 5l-3 6h5z"/></svg>Trade Dock</span>
-  <a href="#values">Value list</a>
-</nav>
-<section class="hero">
-  <div>
-    <h1>Weigh a Blox Fruits trade before you accept</h1>
-    <p>Put up to four items on each side. The dock scale leans toward the side worth more, and shows how wanted the items are out of 10.</p>
-    <div class="result" aria-live="polite"><div id="verdict">Loading values</div><p id="detail"></p></div>
+<header class="open">
+  <nav aria-label="Main">
+    <strong>Trade Dock</strong>
+    <ul><li class="opt"><a href="#calculator">Calculator</a></li><li><a href="#values">Values</a></li><li><a href="#credits">Credits</a></li><li><a href="https://discord.gg/s2KuV4Scmb">Discord</a></li></ul>
+  </nav>
+  <img src="/img/art-dragon.webp" alt="Official Blox Fruits art: a fighter facing a giant green dragon" width="1100" height="903" fetchpriority="high">
+  <h1>Is this trade fair?</h1>
+  <div class="say"><p>Pick the fruits on both sides. Trade Dock adds up the community values for Blox Fruits and shows who wins.</p><button class="cta" id="start" type="button">Check my trade</button></div>
+</header>
+<main>
+<section id="calculator" aria-labelledby="calc-title">
+  <h2 class="sr" id="calc-title">Trade calculator</h2>
+  <div class="duel" id="duel">
+    <div class="camp"><div class="face" id="face0"></div><div><h3>You give</h3><p id="sum0">0</p></div></div>
+    <div class="camp"><div class="face" id="face1"></div><div><h3>You get</h3><p id="sum1">0</p></div></div>
   </div>
-  <svg class="scene" viewBox="0 0 640 440" role="img" aria-label="Dock scale holding both sides of the trade">
-    <defs>
-      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c6f7c"/><stop offset="1" stop-color="#e9b98a"/></linearGradient>
-      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1f7f88"/><stop offset="1" stop-color="#0f4d58"/></linearGradient>
-      <clipPath id="frame"><rect width="640" height="440"/></clipPath>
-    </defs>
-    <g clip-path="url(#frame)">
-      <rect width="640" height="440" fill="url(#sky)"/>
-      <circle cx="498" cy="226" r="42" fill="#fbdca6"/>
-      <path d="M0 236q50-46 104-34 34-40 86-18 40 14 66 52z" fill="#2c6f78"/>
-      <path d="M392 238q30-22 62-14 44-30 90 0 40 4 96 14z" fill="#3a7f84"/>
-      <rect y="236" width="640" height="140" fill="url(#sea)"/>
-      <path d="M452 250h92M470 264h56M484 278h28M60 262h70M150 290h90M400 304h74M20 316h60" stroke="#f3d3a0" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
-      <rect y="368" width="640" height="72" fill="#7a5236"/>
-      <path d="M0 368h640" stroke="#a87850" stroke-width="8"/>
-      <path d="M0 396h640M0 420h640M120 372v24M330 372v24M540 372v24M60 396v24M240 396v24M450 396v24" stroke="#573722" stroke-width="3"/>
-      <path d="M306 92h28l8 276h-44z" fill="#5b3a25"/><path d="M320 92h14l8 276h-22z" fill="#452a1a"/>
-      <path d="M270 368l28-34h44l28 34z" fill="#452a1a"/>
-    </g>
-    <g id="beam" style="transform-origin:320px 100px"><path d="M124 92h392v16H124z" fill="#8a5d3c"/><path d="M124 102h392v6H124z" fill="#5b3a25"/></g>
-    <circle cx="320" cy="100" r="16" fill="#d79a35"/><circle cx="320" cy="100" r="6" fill="#6b4310"/>
-    <g id="pan0"></g><g id="pan1"></g>
-  </svg>
-</section>
-<section aria-label="Your trade">
+  <div class="verdict"><div aria-live="polite"><div id="verdict">Loading values</div><p id="detail"></p></div><button id="clear" type="button">Clear</button></div>
   <div class="sides">
-    <div class="side"><dl><dt>You give</dt><dd id="dem0"></dd></dl><div class="chips" id="side0"></div></div>
-    <div class="side"><dl><dt>You get</dt><dd id="dem1"></dd></dl><div class="chips" id="side1"></div></div>
+    <div class="side g"><p><span>You give</span><span id="dem0"></span></p><div class="slots" id="side0"></div></div>
+    <div class="side r"><p><span>You get</span><span id="dem1"></span></p><div class="slots" id="side1"></div></div>
   </div>
-  <div class="under"><span id="note"></span><button id="clear" type="button">Clear trade</button></div>
+  <p id="note"></p>
 </section>
-<main id="values">
+
+<section id="about">
+  <h2>New to trading? Read one fruit</h2>
+  <p class="lead">Trade Dock is a free fan site for Blox Fruits players. Here is what the numbers mean, with Kitsune as the example.</p>
+  <div class="read">
+    <div id="eg"></div>
+    <dl>
+      <div><dt>Value</dt><dd id="eg-v"></dd><dd>What players agree it is worth in a trade. It can be far from its price in the shop.</dd></div>
+      <div><dt>Demand</dt><dd id="eg-d"></dd><dd>How many people want it. The higher it is, the easier it is to trade again.</dd></div>
+      <div><dt>Fair trade</dt><dd>5% or less</dd><dd>The gap we allow between the two sides. When it is fair, look at demand to choose.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="wanted">
+  <h2>Fruits everyone wants</h2>
+  <p class="lead">The base fruits with the highest demand. If you own one of these, take your time before you say yes.</p>
+  <ol class="want" id="want"></ol>
+</section>
+
+<section id="ask">
+  <h2>What can I ask for it?</h2>
+  <p class="lead">Choose one of your items and see the five closest in value.</p>
+  <div class="swap"><div id="base"></div><ul id="near"></ul></div>
+</section>
+
+<section id="values">
   <div class="head">
-    <div><h2>Values and demand</h2><p id="date"></p></div>
+    <div><h2>Every value</h2><p id="date"></p></div>
     <div class="tools">
       <label><span class="sr">Search</span><input id="search" type="search" placeholder="Search" autocomplete="off"></label>
       <label><span class="sr">Type</span><select id="type"><option value="">All types</option></select></label>
-      <label><span class="sr">Sort by</span><select id="sort"><option value="value">Highest value</option><option value="demand">Highest demand</option><option value="name">Name</option></select></label>
+      <label><span class="sr">Sort by</span><select id="sort"><option value="demand">Highest demand</option><option value="value">Highest value</option><option value="name">Name</option></select></label>
     </div>
   </div>
-  <div class="row names" aria-hidden="true"><span></span><span>Item</span><span>Demand</span><span class="num">Value</span><span class="num">Permanent</span><span></span></div>
   <ul id="list"></ul>
   <p id="empty" hidden></p>
+</section>
+
+<section id="safe">
+  <img src="/img/art-venom.webp" alt="Official Blox Fruits art: a purple three-headed venom beast" width="1000" height="864" loading="lazy">
+  <div>
+    <h2>Before you accept</h2>
+    <ul>
+      <li><b>Look at both sides again</b><span>Items can change at the last second.</span></li>
+      <li><b>Stay in the trade window</b><span>If someone asks you to give first and get later, leave.</span></li>
+      <li><b>Keep your password</b><span>Trade Dock never asks for your account, and nobody needs it to trade.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="discord">
+  <div><h2>Still not sure? Ask players</h2><p class="lead">The Trade Dock Discord has a channel to check a trade and one to post your offers.</p></div>
+  <a class="cta" href="https://discord.gg/s2KuV4Scmb">Join the Discord</a>
+</section>
+
+<section id="credits">
+  <h2>Credits</h2>
+  <p class="lead">Trade Dock stands on other people's work. Here is who made what.</p>
+  <ul class="credits">
+    <li><div><h3>Blox Fruits</h3><a href="https://www.roblox.com/games/2753915549">Play on Roblox</a></div><p>The game, the item names and all the pictures on this site belong to Gamer Robot Inc. The pictures are the official ones shown on the game's Roblox page and store. A skin with no store picture shows its base fruit.</p></li>
+    <li><div><h3>FruitTradeCalc</h3><a href="https://fruittradecalc.org">fruittradecalc.org</a></div><p>All the values and demand scores, read from their open API. They are community estimates, not official prices.</p></li>
+    <li><div><h3>Blox Fruits Values</h3><a href="https://bloxfruitsvalues.com">bloxfruitsvalues.com</a></div><p>The value site by Gameful that inspired this one. No value or picture is copied from it, and the two sites are not partners.</p></li>
+    <li><div><h3>Familjen Grotesk</h3><a href="/img/OFL.txt">Font licence</a></div><p>The typeface, by the Familjen Grotesk Project Authors, under the SIL Open Font License.</p></li>
+    <li><div><h3>Trade Dock</h3><a href="https://discord.gg/s2KuV4Scmb">Tell us about a mistake</a></div><p>The site and the calculator, made by a player for other players.</p></li>
+  </ul>
+</section>
 </main>
-<footer>
-  <p>Values and demand come from <a href="https://fruittradecalc.org">FruitTradeCalc</a> and its open API. They are community estimates, not official prices.</p>
-  <p>Trade Dock is a free fan site, not affiliated with Roblox or Blox Fruits. It never asks for your account. A small Windows overlay by the same author reads the same list.</p>
-</footer>
-</div>
+<footer><p>Unofficial fan site, not affiliated with Roblox Corporation, Gamer Robot Inc or Gameful.</p></footer>
+
+<div id="mini" class="off"><div><strong id="mini-v"></strong><span id="mini-d"></span></div><a class="cta" href="#calculator">See trade</a></div>
+<dialog id="picker" aria-labelledby="pick-title">
+  <h2 class="sr" id="pick-title">Pick an item</h2>
+  <div class="bar" id="bar"><label><span class="sr">Search items</span><input id="find" type="search" autocomplete="off"></label><button type="button" id="close">Close</button></div>
+  <div id="picks"></div>
+</dialog>
 <script>
 {
 const $=i=>document.getElementById(i),MAX=4;
-let items=[],trade=[[],[]],example=true;
+let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const short=n=>{for(const [u,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=u)return +(n/u).toFixed(2)+s;return String(n)};
-const HUES={kitsune:212,dragon:145,dough:34,leopard:28,tiger:28,yeti:200,control:265,venom:285,spirit:190,gas:320,mammoth:22,'t-rex':95,portal:255,buddha:46,lightning:205,rumble:205,phoenix:195,blizzard:198,shadow:275,gravity:270,pain:350,quake:210,magma:12,flame:18,ice:195,light:50,dark:260,sand:40,love:335,spider:0,rubber:300,bomb:355,smoke:210,spring:160,ghost:180};
-const hue=s=>{for(const k in HUES)if(s.includes(k))return HUES[k];return [...s].reduce((h,c)=>(h*31+c.charCodeAt())%360,7)};
-const art=i=>{const h=hue(i.slug);return i.category==='Gamepass'
- ?'<path d="M4 13h32v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6z" fill="#c98a1b"/><path d="M26 15v12" stroke="#6b4310" stroke-width="2" stroke-dasharray="3 3"/>'
- :`<circle cx="20" cy="23" r="14" fill="hsl(${h} 58% 52%)"/><path d="M20 37a14 14 0 0 0 12-21q0 15-21 18 4 3 9 3" fill="hsl(${h} 58% 38%)"/><path d="M12 24q0-7 7-7t6 5-5 5-3-4" fill="none" stroke="hsl(${h} 70% 82%)" stroke-width="2" stroke-linecap="round"/><path d="M20 10q0-7 9-8 0 8-9 8" fill="#4d9a5b"/>`};
+const PICS='dragon kitsune magnet venom control tiger yeti gas dough t-rex spirit mammoth gravity shadow lightning buddha portal pain blizzard phoenix sound creation spider love quake magma ghost light rubber diamond eagle ice sand dark flame spike smoke bomb spring blade spin rocket hellfire-gas fiend-yeti crimson-kitsune parrot werewolf dark-blade fruit-notifier mythical-scrolls legendary-scrolls 2x-mastery 2x-money 2x-boss-drops fruit-storage fast-boats'.split(' ');
+const OWN={'dog-blade':'','rabid-dog-blade':'','runic-fiend':'fiend-yeti'};
+const picOf=s=>{if(s in OWN)return OWN[s];const w=s.split('-');return [s,w.at(-1),w[0]].find(n=>PICS.includes(n))||''};
+const img=(p,now)=>`<img class="pic" src="/img/${p}.webp" alt="" width="384" height="384"${now?'':' loading="lazy"'} decoding="async">`;
+const pic=(i,now)=>{const p=picOf(i.slug);return p?img(p,now):`<span class="pic" aria-hidden="true">No picture</span>`};
 const find=s=>items.find(i=>i.slug===s);
-function pan(k,x,y,list,sum){
-  const fruits=list.map((i,n)=>`<svg x="${x-24-(list.length-1)*15+n*30}" y="${y+56}" width="48" height="48" viewBox="0 0 40 40">${art(i)}</svg>`).join('');
-  $('pan'+k).innerHTML=`<path d="M${x} ${y}L${x-66} ${y+96}M${x} ${y}L${x+66} ${y+96}" stroke="#e8d3a8" stroke-width="4" stroke-linecap="round"/>${fruits}<path d="M${x-76} ${y+96}h152l-10 60h-132z" fill="#a87444"/><path d="M${x} ${y+96}h76l-10 60h-66z" fill="#8a5d3c"/><path d="M${x-76} ${y+96}h152v10h-152z" fill="#c69059"/><path d="M${x-71} ${y+126}h142" stroke="#5b3a25" stroke-width="3"/><rect x="${x-46}" y="${y+112}" width="92" height="30" rx="4" fill="#20383b"/><text x="${x}" y="${y+133}" text-anchor="middle">${short(sum)}</text>`;
-}
+const dem=i=>i.demand?`Demand ${esc(i.demand)}/10`:'No demand score';
+const full=k=>!example&&trade[k].length>=MAX;
+const by=(a,b)=>b.value-a.value;
 function drawTrade(){
   const lists=trade.map(t=>t.map(find)),[g,r]=lists.map(l=>l.reduce((a,i)=>a+i.value,0));
-  const lean=g===r?0:g&&r?Math.max(-1,Math.min(1,Math.log2(r/g)/2)):r?1:-1,a=lean*9,rad=a*Math.PI/180;
-  $('beam').style.transform=`rotate(${a}deg)`;
-  [-1,1].forEach((side,k)=>{pan(k,320+side*184,108,lists[k],[g,r][k]);$('pan'+k).style.transform=`translate(${-side*184*(1-Math.cos(rad))}px,${side*184*Math.sin(rad)}px)`});
-  lists.forEach((l,k)=>{const d=l.filter(i=>i.demand);
-    $('dem'+k).textContent=d.length?`Average demand ${+(d.reduce((s,i)=>s+Number(i.demand),0)/d.length).toFixed(1)}/10`:'';
-    $('side'+k).innerHTML=l.map((i,n)=>`<button type="button" data-side="${k}" data-n="${n}" aria-label="Remove ${esc(i.name)}">${esc(i.name)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`).join('')||'Pick items in the list below'});
-  const p=g?Math.round(Math.abs(r-g)/g*100):0;
-  $('verdict').textContent=!g&&!r?'The scale is empty':!g||!r?'Add an item to the other side':p<=5?'Fair trade on value':r>g?`You gain ${short(r-g)}`:`You lose ${short(g-r)}`;
-  $('detail').textContent=g||r?`You give ${short(g)} and get ${short(r)}`:'Pick items in the value list';
-  $('note').textContent=example?'Example trade, your first pick replaces it':'';
-  for(const b of document.querySelectorAll('[data-add]'))b.disabled=!example&&trade[b.dataset.add].length>=MAX;
+  $('duel').style.setProperty('--seam',(g+r?Math.max(34,Math.min(66,g/(g+r)*100)):50)+'%');
+  lists.forEach((l,k)=>{const d=l.filter(i=>i.demand),top=[...l].sort(by)[0],p=top&&picOf(top.slug);
+    $('sum'+k).textContent=short([g,r][k]);
+    $('face'+k).innerHTML=p?img(p,1):'';
+    $('dem'+k).textContent=d.length?`Demand ${+(d.reduce((s,i)=>s+Number(i.demand),0)/d.length).toFixed(1)}/10`:'';
+    $('side'+k).innerHTML=Array.from({length:MAX},(_,n)=>{const i=l[n];
+      return i?`<button class="slot" type="button" data-side="${k}" data-n="${n}" aria-label="Remove ${esc(i.name)}">${pic(i,1)}<b>${esc(i.name)}</b><small>Remove</small></button>`
+        :`<button class="slot free" type="button" data-open="${k}" aria-label="Add an item you ${k?'get':'give'}">Add</button>`}).join('')});
+  const p=g?Math.round(Math.abs(r-g)/g*100):0,both=g&&r;
+  const v=!items.length?'Loading values':!g&&!r?'Add your fruits':!both?'Now fill the other side':p<=5?'Yes, it looks fair':r>g?`You win ${short(r-g)}`:`You lose ${short(g-r)}`;
+  $('verdict').textContent=$('mini-v').textContent=v;
+  $('detail').textContent=both?p?`You get ${p}% ${r>g?'more':'less'} than you give`:'Both sides are worth the same':'';
+  $('mini-d').textContent=`Give ${short(g)}, get ${short(r)}`;
+  $('note').textContent=example&&items.length?'This is an example. Your first pick replaces it.':'Up to four items on each side, like in the game.';
+  $('clear').disabled=!g&&!r;
+  for(const b of document.querySelectorAll('[data-add]'))b.disabled=full(b.dataset.add);
+  mini();
 }
+const mini=()=>$('mini').classList.toggle('off',seen||example||!(trade[0].length+trade[1].length));
 function drawList(){
   const q=$('search').value.trim().toLowerCase(),t=$('type').value,s=$('sort').value;
   const rows=items.filter(i=>(!t||i.category===t)&&(i.name+' '+(i.aliases||'')).toLowerCase().includes(q))
-    .sort((a,b)=>s==='name'?a.name.localeCompare(b.name):(b[s]||0)-(a[s]||0)||b.value-a.value);
-  $('list').innerHTML=rows.map(i=>{const n=esc(i.name),d=Number(i.demand)||0,g=esc(i.slug);
-    return `<li class="row"><svg viewBox="0 0 40 40" aria-hidden="true">${art(i)}</svg><div class="name">${n}<small>${esc(i.category||'')}</small></div><div class="dem${d>=9?' top':''}">${d?`<i style="--d:${d}"></i><span><span class="sr">Demand </span>${d}/10</span>`:''}</div><div class="num val">${short(i.value)}</div><div class="num perm">${i.perm_value&&i.category!=='Permanent'?short(i.perm_value):''}</div><div class="act"><button type="button" data-add="0" data-slug="${g}" aria-label="Give ${n}">Give</button><button type="button" data-add="1" data-slug="${g}" aria-label="Get ${n}">Get</button></div></li>`}).join('');
+    .sort((a,b)=>s==='name'?a.name.localeCompare(b.name):(b[s]||0)-(a[s]||0)||by(a,b));
+  $('list').innerHTML=rows.map(i=>{const n=esc(i.name),g=esc(i.slug);
+    return `<li>${pic(i)}<h3>${n}</h3><strong>${short(i.value)}</strong><p${i.demand>=9?' class="hot"':''}>${dem(i)}</p>${i.perm_value&&i.category!=='Permanent'?`<p>Permanent ${short(i.perm_value)}</p>`:''}<div class="act"><button class="g" type="button" data-add="0" data-slug="${g}" aria-label="Give ${n}">Give</button><button class="r" type="button" data-add="1" data-slug="${g}" aria-label="Get ${n}">Get</button></div></li>`}).join('');
   $('list').hidden=!rows.length;$('empty').hidden=rows.length>0;$('empty').textContent='No item matches this search';
 }
+function drawStory(){
+  const k=find('kitsune')||items[0];
+  $('eg').innerHTML=pic(k);$('eg-v').textContent=short(k.value);$('eg-d').textContent=k.demand?k.demand+'/10':'No score';
+  $('want').innerHTML=items.filter(i=>i.demand&&/^(Mythical|Legendary|Rare|Uncommon|Common)$/.test(i.category)&&PICS.includes(i.slug==='dragon-east'?'dragon':i.slug)).sort((a,b)=>b.demand-a.demand||by(a,b)).slice(0,7)
+    .map(i=>`<li>${pic(i)}<h3>${esc(i.name)}</h3><p>${dem(i)}</p></li>`).join('');
+}
+function drawNear(){
+  const m=find(base)||items[0],gap=i=>Math.abs(i.value-m.value);
+  $('base').innerHTML=`${pic(m)}<h3>${esc(m.name)}</h3><p>${short(m.value)}</p><button type="button" data-open="2">Change item</button>`;
+  $('near').innerHTML=items.filter(i=>i!==m).sort((a,b)=>gap(a)-gap(b)).slice(0,5).sort(by).map(i=>{const p=Math.round((i.value-m.value)/m.value*100);
+    return `<li>${pic(i)}<h3>${esc(i.name)}</h3><strong>${short(i.value)}</strong><span class="dem">${i.demand?esc(i.demand)+'/10':''}</span><span>${p?Math.abs(p)+'% '+(p>0?'more':'less'):'Same value'}</span><button type="button" data-try="${esc(i.slug)}" aria-label="Try ${esc(m.name)} for ${esc(i.name)}">Try it</button></li>`}).join('');
+}
+function drawPicks(){
+  const q=$('find').value.trim().toLowerCase(),rows=items.filter(i=>(i.name+' '+(i.aliases||'')).toLowerCase().includes(q)).sort((a,b)=>(b.demand||0)-(a.demand||0)||by(a,b));
+  $('picks').innerHTML=rows.map(i=>`<button type="button" data-pick="${esc(i.slug)}">${pic(i)}<b>${esc(i.name)}</b><small>${short(i.value)}</small></button>`).join('')||`<p>${items.length?'No item matches this search':'Values are still loading'}</p>`;
+}
+function openPicker(k){target=Number(k);$('bar').style.setProperty('--c',['var(--give)','var(--get)','var(--gold)'][target]);$('find').value='';$('find').placeholder=['What do you give?','What do you get?','Which item is yours?'][target];drawPicks();$('picker').showModal();$('picks').scrollTop=0;$('find').focus()}
+function add(k,slug){if(example)trade=[[],[]];example=false;if(trade[k].length<MAX)trade[k].push(slug);drawTrade()}
 async function load(){
   try{
     const a=await fetch('/api/values.json');if(!a.ok)throw Error(a.status);
     const d=await a.json(),when=new Date(d.updatedAt),days=Math.floor((Date.now()-when)/864e5),first=!items.length;items=d.items;
-    if(first){for(const c of new Set(items.map(i=>i.category).filter(Boolean)))$('type').add(new Option(c,c));trade=[['kitsune','dough'],['dragon-east']]}
+    if(first){for(const c of new Set(items.map(i=>i.category).filter(Boolean)))$('type').add(new Option(c,c));if(example)trade=[['kitsune'],['magnet','venom','tiger']]}
     trade=trade.map(t=>t.filter(find));
     $('date').textContent='Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
-    drawList();drawTrade();setTimeout(load,18e5);
-  }catch{
+    drawList();drawTrade();drawStory();drawNear();if($('picker').open)drawPicks();setTimeout(load,18e5);
+  }catch(e){
     if(!items.length){$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be loaded, trying again in a few seconds'}
     setTimeout(load,items.length?6e4:5e3);
   }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.add){if(example)trade=[[],[]];example=false;if(trade[D.add].length<MAX)trade[D.add].push(D.slug)}
-  else if(D.side){example=false;trade[D.side].splice(D.n,1)}
-  else if(b.id==='clear'){example=false;trade=[[],[]]}else return;
-  drawTrade()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+  if(e.target===$('picker'))$('picker').close();
+  if(!b)return;const D=b.dataset;
+  if(D.add)add(D.add,D.slug);
+  else if(D.open)openPicker(D.open);
+  else if(D.pick){$('picker').close();
+    if(target===2){base=D.pick;drawNear();$('base').querySelector('button').focus({preventScroll:true})}
+    else{add(target,D.pick);($('side'+target).querySelector('.free')||$('side'+target).lastElementChild).focus({preventScroll:true})}}
+  else if(D.try){example=false;trade=[[find(base).slug],[D.try]];drawTrade();$('calculator').scrollIntoView()}
+  else if(D.side){example=false;trade[D.side].splice(D.n,1);drawTrade();$('side'+D.side).children[D.n].focus({preventScroll:true})}
+  else if(b.id==='clear'){example=false;trade=[[],[]];drawTrade();$('side0').firstElementChild.focus({preventScroll:true})}
+  else if(b.id==='close')$('picker').close();
+  else if(b.id==='start'){$('calculator').scrollIntoView();openPicker(full(0)?1:0)}});
 for(const i of ['search','type','sort'])$(i).addEventListener('input',()=>{drawList();drawTrade()});
-load();
+$('find').addEventListener('input',drawPicks);
+$('find').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('find').value){e.preventDefault();$('picks').querySelector('button')?.click()}});
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;mini()}).observe($('calculator'));
+drawTrade();load();
 }
 </script>
 </body>
