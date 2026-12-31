@@ -249,7 +249,7 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
   <h2>Credits</h2>
   <p class="lead">Trade Dock stands on other people's work. Here is who made what.</p>
   <ul class="credits">
-    <li><div><h3>Blox Fruits</h3><a href="https://www.roblox.com/games/2753915549">Play on Roblox</a></div><p>The game, the item names and all the pictures on this site belong to Gamer Robot Inc. The pictures are the official ones shown on the game's Roblox page and store. A skin with no store picture shows its base fruit.</p></li>
+    <li><div><h3>Blox Fruits</h3><a href="https://www.roblox.com/games/2753915549">Play on Roblox</a></div><p>The game, its item names and its artwork belong to Gamer Robot Inc. The pictures are the official ones shown on the game's Roblox page and store. A skin with no store picture shows its base fruit. Dog Blade and Meme-Meme come from pictures shared by players on Roblox, and Rabid Dog Blade is a fan version shared by Fused Gaming.</p></li>
     <li><div><h3>FruitTradeCalc</h3><a href="https://fruittradecalc.org">fruittradecalc.org</a></div><p>All the values and demand scores, read from their open API. They are community estimates, not official prices.</p></li>
     <li><div><h3>Blox Fruits Values</h3><a href="https://bloxfruitsvalues.com">bloxfruitsvalues.com</a></div><p>The value site by Gameful that inspired this one. No value or picture is copied from it, and the two sites are not partners.</p></li>
     <li><div><h3>Familjen Grotesk</h3><a href="/img/OFL.txt">Font licence</a></div><p>The typeface, by the Familjen Grotesk Project Authors, under the SIL Open Font License.</p></li>
@@ -271,8 +271,8 @@ const $=i=>document.getElementById(i),MAX=4;
 let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const short=n=>{for(const [u,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=u)return +(n/u).toFixed(2)+s;return String(n)};
-const PICS='dragon kitsune magnet venom control tiger yeti gas dough t-rex spirit mammoth gravity shadow lightning buddha portal pain blizzard phoenix sound creation spider love quake magma ghost light rubber diamond eagle ice sand dark flame spike smoke bomb spring blade spin rocket hellfire-gas fiend-yeti crimson-kitsune parrot werewolf dark-blade fruit-notifier mythical-scrolls legendary-scrolls 2x-mastery 2x-money 2x-boss-drops fruit-storage fast-boats'.split(' ');
-const OWN={'dog-blade':'','rabid-dog-blade':'','runic-fiend':'fiend-yeti'};
+const PICS='dragon kitsune magnet venom control tiger yeti gas dough t-rex spirit mammoth gravity shadow lightning buddha portal pain blizzard phoenix sound creation spider love quake magma ghost light rubber diamond eagle ice sand dark flame spike smoke bomb spring blade spin rocket hellfire-gas fiend-yeti crimson-kitsune parrot werewolf dark-blade fruit-notifier mythical-scrolls legendary-scrolls 2x-mastery 2x-money 2x-boss-drops fruit-storage fast-boats dog-blade rabid-dog-blade meme-meme'.split(' ');
+const OWN={'runic-fiend':'fiend-yeti'};
 const picOf=s=>{if(s in OWN)return OWN[s];const w=s.split('-');return [s,w.at(-1),w[0]].find(n=>PICS.includes(n))||''};
 const img=(p,now)=>`<img class="pic" src="/img/${p}.webp" alt="" width="384" height="384"${now?'':' loading="lazy"'} decoding="async">`;
 const pic=(i,now)=>{const p=picOf(i.slug);return p?img(p,now):`<span class="pic" aria-hidden="true">No picture</span>`};
