@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Dock</title>
+<meta name="description" content="Weigh a Blox Fruits trade before you accept it. Free, unofficial list of item values and demand out of 10.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98a1b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v16M7 20h10M4 8l16-3M4 8l-2 6h5zM20 5l-3 6h5z'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--page:light-dark(#f4f7f7,#0c1112);--card:light-dark(#fff,#131a1b);--raised:light-dark(#e9eeee,#1c2526);
+--text:light-dark(#121b1c,#ebf0ef);--second:light-dark(#48585a,#a4b1b1);--muted:light-dark(#5f6f71,#839192);
+--line:light-dark(rgb(18 27 28/.1),rgb(235 240 239/.09));--accent:light-dark(#8f5a00,#f0b445);
+--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:15px/22px Figtree,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.logo svg{width:20px;height:20px;color:var(--accent)}
+nav a{color:var(--second);text-decoration:none}nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-block:24px 32px}
+h1{font-size:clamp(36px,4.6vw,56px);line-height:1.06;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin-top:16px;font-size:18px;line-height:28px;color:var(--second);max-width:36rem}
+.result{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+#verdict{font-size:28px;line-height:32px;font-weight:500}
+#detail{margin-top:4px;font-size:15px;line-height:22px;color:var(--second)}
+.scene{display:block;width:100%;height:auto;border-radius:16px}
+.scene g{transition:transform 420ms var(--ease)}
+.scene text{font:500 17px Figtree,"Segoe UI",sans-serif;fill:#eef6f5}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.side dl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.side dt{font-weight:500}.side dd{color:var(--second)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:40px;align-items:center;color:var(--muted)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--raised);height:40px;padding:0 12px}
+button{font-weight:500;cursor:pointer;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
+button:hover{border-color:var(--muted)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips button{display:flex;align-items:center;gap:8px}
+.chips svg{width:16px;height:16px;color:var(--muted);flex:none}
+.under{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;min-height:40px;color:var(--second)}
+main{padding-block:64px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+h2{font-size:32px;line-height:36px;font-weight:500}
+.head p{margin-top:8px;color:var(--second)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{width:220px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) 168px 104px 104px 136px;gap:0 16px;align-items:center;padding:0 16px}
+.names{margin-top:24px;height:40px;color:var(--muted);font-size:14px}
+#list{background:var(--card);border:1px solid var(--line);border-radius:14px}
+#list .row{height:64px}#list .row+.row{border-top:1px solid var(--line)}
+.row>svg{width:40px;height:40px}
+.name{font-weight:500}.name small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--muted)}
+.num{text-align:right}.val{font-size:17px;font-weight:600}.perm{color:var(--second)}
+.dem{display:flex;align-items:center;gap:12px}
+.dem i{flex:1;height:4px;border-radius:2px;background:var(--raised)}
+.dem i::before{content:"";display:block;height:4px;border-radius:2px;width:calc(var(--d)*10%);background:var(--muted)}
+.dem span{width:40px;text-align:right;color:var(--second)}
+.top i::before{background:var(--accent)}.top span{color:var(--accent);font-weight:600}
+.act{display:flex;gap:8px}.act button{flex:1;padding:0}
+#empty{padding:32px 16px;color:var(--second)}
+footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--second)}
+footer p{max-width:44rem}footer p+p{margin-top:8px}footer a{color:var(--text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:16px}
+.names{display:none}#list{margin-top:24px}
+#list .row{height:auto;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;padding:16px}
+.dem{grid-column:1/-1;order:1}.act{grid-column:1/-1;order:2}
+.perm{display:none}.tools{width:100%}.tools label{flex:1 1 140px}.tools label:first-child{flex-basis:100%}
+.tools input,.tools select{width:100%}
+button,input,select{height:44px}input,select{font-size:16px}}
+@media(max-width:480px){.sides{gap:8px}.side{padding:12px}.chips button{width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8l16-3M4 8l-2 6h5zM20 5l-3 6h5z"/></svg>Trade Dock</span>
+  <a href="#values">Value list</a>
+</nav>
+<section class="hero">
+  <div>
+    <h1>Weigh a Blox Fruits trade before you accept</h1>
+    <p>Put up to four items on each side. The dock scale leans toward the side worth more, and shows how wanted the items are out of 10.</p>
+    <div class="result" aria-live="polite"><div id="verdict">Loading values</div><p id="detail"></p></div>
+  </div>
+  <svg class="scene" viewBox="0 0 640 440" role="img" aria-label="Dock scale holding both sides of the trade">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c6f7c"/><stop offset="1" stop-color="#e9b98a"/></linearGradient>
+      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1f7f88"/><stop offset="1" stop-color="#0f4d58"/></linearGradient>
+      <clipPath id="frame"><rect width="640" height="440"/></clipPath>
+    </defs>
+    <g clip-path="url(#frame)">
+      <rect width="640" height="440" fill="url(#sky)"/>
+      <circle cx="498" cy="226" r="42" fill="#fbdca6"/>
+      <path d="M0 236q50-46 104-34 34-40 86-18 40 14 66 52z" fill="#2c6f78"/>
+      <path d="M392 238q30-22 62-14 44-30 90 0 40 4 96 14z" fill="#3a7f84"/>
+      <rect y="236" width="640" height="140" fill="url(#sea)"/>
+      <path d="M452 250h92M470 264h56M484 278h28M60 262h70M150 290h90M400 304h74M20 316h60" stroke="#f3d3a0" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+      <rect y="368" width="640" height="72" fill="#7a5236"/>
+      <path d="M0 368h640" stroke="#a87850" stroke-width="8"/>
+      <path d="M0 396h640M0 420h640M120 372v24M330 372v24M540 372v24M60 396v24M240 396v24M450 396v24" stroke="#573722" stroke-width="3"/>
+      <path d="M306 92h28l8 276h-44z" fill="#5b3a25"/><path d="M320 92h14l8 276h-22z" fill="#452a1a"/>
+      <path d="M270 368l28-34h44l28 34z" fill="#452a1a"/>
+    </g>
+    <g id="beam" style="transform-origin:320px 100px"><path d="M124 92h392v16H124z" fill="#8a5d3c"/><path d="M124 102h392v6H124z" fill="#5b3a25"/></g>
+    <circle cx="320" cy="100" r="16" fill="#d79a35"/><circle cx="320" cy="100" r="6" fill="#6b4310"/>
+    <g id="pan0"></g><g id="pan1"></g>
+  </svg>
+</section>
+<section aria-label="Your trade">
+  <div class="sides">
+    <div class="side"><dl><dt>You give</dt><dd id="dem0"></dd></dl><div class="chips" id="side0"></div></div>
+    <div class="side"><dl><dt>You get</dt><dd id="dem1"></dd></dl><div class="chips" id="side1"></div></div>
+  </div>
+  <div class="under"><span id="note"></span><button id="clear" type="button">Clear trade</button></div>
+</section>
+<main id="values">
+  <div class="head">
+    <div><h2>Values and demand</h2><p id="date"></p></div>
+    <div class="tools">
+      <label><span class="sr">Search</span><input id="search" type="search" placeholder="Search" autocomplete="off"></label>
+      <label><span class="sr">Type</span><select id="type"><option value="">All types</option></select></label>
+      <label><span class="sr">Sort by</span><select id="sort"><option value="value">Highest value</option><option value="demand">Highest demand</option><option value="name">Name</option></select></label>
+    </div>
+  </div>
+  <div class="row names" aria-hidden="true"><span></span><span>Item</span><span>Demand</span><span class="num">Value</span><span class="num">Permanent</span><span></span></div>
+  <ul id="list"></ul>
+  <p id="empty" hidden></p>
+</main>
+<footer>
+  <p>Values and demand come from <a href="https://fruittradecalc.org">FruitTradeCalc</a> and its open API. They are community estimates, not official prices.</p>
+  <p>Trade Dock is a free fan site, not affiliated with Roblox or Blox Fruits. It never asks for your account. A small Windows overlay by the same author reads the same list.</p>
+</footer>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),MAX=4;
+let items=[],trade=[[],[]],example=true;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const short=n=>{for(const [u,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=u)return +(n/u).toFixed(2)+s;return String(n)};
+const HUES={kitsune:212,dragon:145,dough:34,leopard:28,tiger:28,yeti:200,control:265,venom:285,spirit:190,gas:320,mammoth:22,'t-rex':95,portal:255,buddha:46,lightning:205,rumble:205,phoenix:195,blizzard:198,shadow:275,gravity:270,pain:350,quake:210,magma:12,flame:18,ice:195,light:50,dark:260,sand:40,love:335,spider:0,rubber:300,bomb:355,smoke:210,spring:160,ghost:180};
+const hue=s=>{for(const k in HUES)if(s.includes(k))return HUES[k];return [...s].reduce((h,c)=>(h*31+c.charCodeAt())%360,7)};
+const art=i=>{const h=hue(i.slug);return i.category==='Gamepass'
+ ?'<path d="M4 13h32v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6z" fill="#c98a1b"/><path d="M26 15v12" stroke="#6b4310" stroke-width="2" stroke-dasharray="3 3"/>'
+ :`<circle cx="20" cy="23" r="14" fill="hsl(${h} 58% 52%)"/><path d="M20 37a14 14 0 0 0 12-21q0 15-21 18 4 3 9 3" fill="hsl(${h} 58% 38%)"/><path d="M12 24q0-7 7-7t6 5-5 5-3-4" fill="none" stroke="hsl(${h} 70% 82%)" stroke-width="2" stroke-linecap="round"/><path d="M20 10q0-7 9-8 0 8-9 8" fill="#4d9a5b"/>`};
+const find=s=>items.find(i=>i.slug===s);
+function pan(k,x,y,list,sum){
+  const fruits=list.map((i,n)=>`<svg x="${x-24-(list.length-1)*15+n*30}" y="${y+56}" width="48" height="48" viewBox="0 0 40 40">${art(i)}</svg>`).join('');
+  $('pan'+k).innerHTML=`<path d="M${x} ${y}L${x-66} ${y+96}M${x} ${y}L${x+66} ${y+96}" stroke="#e8d3a8" stroke-width="4" stroke-linecap="round"/>${fruits}<path d="M${x-76} ${y+96}h152l-10 60h-132z" fill="#a87444"/><path d="M${x} ${y+96}h76l-10 60h-66z" fill="#8a5d3c"/><path d="M${x-76} ${y+96}h152v10h-152z" fill="#c69059"/><path d="M${x-71} ${y+126}h142" stroke="#5b3a25" stroke-width="3"/><rect x="${x-46}" y="${y+112}" width="92" height="30" rx="4" fill="#20383b"/><text x="${x}" y="${y+133}" text-anchor="middle">${short(sum)}</text>`;
+}
+function drawTrade(){
+  const lists=trade.map(t=>t.map(find)),[g,r]=lists.map(l=>l.reduce((a,i)=>a+i.value,0));
+  const lean=g===r?0:g&&r?Math.max(-1,Math.min(1,Math.log2(r/g)/2)):r?1:-1,a=lean*9,rad=a*Math.PI/180;
+  $('beam').style.transform=`rotate(${a}deg)`;
+  [-1,1].forEach((side,k)=>{pan(k,320+side*184,108,lists[k],[g,r][k]);$('pan'+k).style.transform=`translate(${-side*184*(1-Math.cos(rad))}px,${side*184*Math.sin(rad)}px)`});
+  lists.forEach((l,k)=>{const d=l.filter(i=>i.demand);
+    $('dem'+k).textContent=d.length?`Average demand ${+(d.reduce((s,i)=>s+Number(i.demand),0)/d.length).toFixed(1)}/10`:'';
+    $('side'+k).innerHTML=l.map((i,n)=>`<button type="button" data-side="${k}" data-n="${n}" aria-label="Remove ${esc(i.name)}">${esc(i.name)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`).join('')||'Pick items in the list below'});
+  const p=g?Math.round(Math.abs(r-g)/g*100):0;
+  $('verdict').textContent=!g&&!r?'The scale is empty':!g||!r?'Add an item to the other side':p<=5?'Fair trade on value':r>g?`You gain ${short(r-g)}`:`You lose ${short(g-r)}`;
+  $('detail').textContent=g||r?`You give ${short(g)} and get ${short(r)}`:'Pick items in the value list';
+  $('note').textContent=example?'Example trade, your first pick replaces it':'';
+  for(const b of document.querySelectorAll('[data-add]'))b.disabled=!example&&trade[b.dataset.add].length>=MAX;
+}
+function drawList(){
+  const q=$('search').value.trim().toLowerCase(),t=$('type').value,s=$('sort').value;
+  const rows=items.filter(i=>(!t||i.category===t)&&(i.name+' '+(i.aliases||'')).toLowerCase().includes(q))
+    .sort((a,b)=>s==='name'?a.name.localeCompare(b.name):(b[s]||0)-(a[s]||0)||b.value-a.value);
+  $('list').innerHTML=rows.map(i=>{const n=esc(i.name),d=Number(i.demand)||0,g=esc(i.slug);
+    return `<li class="row"><svg viewBox="0 0 40 40" aria-hidden="true">${art(i)}</svg><div class="name">${n}<small>${esc(i.category||'')}</small></div><div class="dem${d>=9?' top':''}">${d?`<i style="--d:${d}"></i><span><span class="sr">Demand </span>${d}/10</span>`:''}</div><div class="num val">${short(i.value)}</div><div class="num perm">${i.perm_value&&i.category!=='Permanent'?short(i.perm_value):''}</div><div class="act"><button type="button" data-add="0" data-slug="${g}" aria-label="Give ${n}">Give</button><button type="button" data-add="1" data-slug="${g}" aria-label="Get ${n}">Get</button></div></li>`}).join('');
+  $('list').hidden=!rows.length;$('empty').hidden=rows.length>0;$('empty').textContent='No item matches this search';
+}
+async function load(){
+  try{
+    const a=await fetch('/api/values.json');if(!a.ok)throw Error(a.status);
+    const d=await a.json(),when=new Date(d.updatedAt),days=Math.floor((Date.now()-when)/864e5),first=!items.length;items=d.items;
+    if(first){for(const c of new Set(items.map(i=>i.category).filter(Boolean)))$('type').add(new Option(c,c));trade=[['kitsune','dough'],['dragon-east']]}
+    trade=trade.map(t=>t.filter(find));
+    $('date').textContent='Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
+    drawList();drawTrade();setTimeout(load,18e5);
+  }catch{
+    if(!items.length){$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be loaded, trying again in a few seconds'}
+    setTimeout(load,items.length?6e4:5e3);
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.add){if(example)trade=[[],[]];example=false;if(trade[D.add].length<MAX)trade[D.add].push(D.slug)}
+  else if(D.side){example=false;trade[D.side].splice(D.n,1)}
+  else if(b.id==='clear'){example=false;trade=[[],[]]}else return;
+  drawTrade()});
+for(const i of ['search','type','sort'])$(i).addEventListener('input',()=>{drawList();drawTrade()});
+load();
+}
+</script>
+</body>
+</html>
