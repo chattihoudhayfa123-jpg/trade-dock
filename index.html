@@ -55,7 +55,7 @@ h1{grid-area:3/1/4/3;justify-self:start;z-index:1;background:var(--ink);font-siz
 .camp p{font-size:clamp(24px,4vw,60px);font-weight:680;letter-spacing:-.015em;line-height:1.1}
 .verdict{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;padding:32px var(--pad) 0}
 #verdict{font-size:clamp(38px,5.6vw,84px);font-weight:680;letter-spacing:-.015em;line-height:1}
-#detail,#note{color:var(--second)}
+#detail,#note,.credit{color:var(--second)}
 #detail{margin-top:12px;font-size:19px;min-height:1.5em}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px);padding:32px var(--pad) 0}
 .side p{display:flex;justify-content:space-between;gap:12px;border-top:4px solid var(--c);padding-top:12px}
@@ -93,7 +93,7 @@ span.pic{display:grid;place-items:center;text-align:center;color:var(--second);f
 #near .pic{width:72px}#near h3{font-size:21px}#near span{color:var(--second)}#near strong{font-weight:620;font-size:21px}
 
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px 48px;flex-wrap:wrap}
-.head p{color:var(--second);margin-top:16px}
+.head p{color:var(--second);margin-top:16px}.head .credit p{margin-top:0}
 .tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{width:220px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:32px 12px;margin-top:40px}
 #list[hidden]{display:none}
@@ -182,7 +182,7 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
     <div class="camp"><div class="face" id="face0"></div><div><h3>You give</h3><p id="sum0">0</p></div></div>
     <div class="camp"><div class="face" id="face1"></div><div><h3>You get</h3><p id="sum1">0</p></div></div>
   </div>
-  <div class="verdict"><div aria-live="polite"><div id="verdict">Loading values</div><p id="detail"></p></div><button id="clear" type="button">Clear</button></div>
+  <div class="verdict"><div aria-live="polite"><div id="verdict">Loading values</div><p id="detail"></p><div class="credit"><!--credit--></div></div><button id="clear" type="button">Clear</button></div>
   <div class="sides">
     <div class="side g"><p><span>You give</span><span id="dem0"></span></p><div class="slots" id="side0"></div></div>
     <div class="side r"><p><span>You get</span><span id="dem1"></span></p><div class="slots" id="side1"></div></div>
@@ -217,7 +217,7 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
 
 <section id="values">
   <div class="head">
-    <div><h2>Every value</h2><p id="date"></p></div>
+    <div><h2>Every value</h2><p id="date"></p><div class="credit"><!--credit--></div></div>
     <div class="tools">
       <label><span class="sr">Search</span><input id="search" type="search" placeholder="Search" autocomplete="off"></label>
       <label><span class="sr">Type</span><select id="type"><option value="">All types</option></select></label>
@@ -249,9 +249,9 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
   <h2>Credits</h2>
   <p class="lead">Trade Dock stands on other people's work. Here is who made what.</p>
   <ul class="credits">
-    <li><div><h3>Blox Fruits</h3><a href="https://www.roblox.com/games/2753915549">Play on Roblox</a></div><p>The game, its item names and its artwork belong to Gamer Robot Inc. The pictures are the official ones shown on the game's Roblox page and store. A skin with no store picture shows its base fruit. Dog Blade and Meme-Meme come from pictures shared by players on Roblox, and Rabid Dog Blade is a fan version shared by Fused Gaming.</p></li>
-    <li><div><h3>FruitTradeCalc</h3><a href="https://fruittradecalc.org">fruittradecalc.org</a></div><p>All the values and demand scores, read from their open API. They are community estimates, not official prices.</p></li>
-    <li><div><h3>Blox Fruits Values</h3><a href="https://bloxfruitsvalues.com">bloxfruitsvalues.com</a></div><p>The value site by Gameful that inspired this one. No value or picture is copied from it, and the two sites are not partners.</p></li>
+    <li><div><h3>Blox Fruits</h3><a href="https://www.roblox.com/games/2753915549">Play on Roblox</a></div><p>The game, its item names and its artwork belong to Gamer Robot Inc. The big artworks come from the game's Roblox page. When the backup values are shown, the item pictures come from its Roblox store: a skin with no picture there shows its base fruit, Dog Blade and Meme-Meme come from pictures shared by players on Roblox, and Rabid Dog Blade is a fan version shared by Fused Gaming.</p></li>
+    <li><div><h3>Blox Fruits Values</h3><a href="https://bloxfruitsvalues.com">bloxfruitsvalues.com</a></div><p>The live values, demand scores and item pictures, read through the official Gameful API. They are community estimates, not official prices. Trade Dock is not run by Gameful.</p></li>
+    <li><div><h3>FruitTradeCalc</h3><a href="https://fruittradecalc.org">fruittradecalc.org</a></div><p>The backup list, read from their open API. It is used only when Gameful does not answer, and the line next to the values always says which one you see.</p></li>
     <li><div><h3>Familjen Grotesk</h3><a href="/img/OFL.txt">Font licence</a></div><p>The typeface, by the Familjen Grotesk Project Authors, under the SIL Open Font License.</p></li>
     <li><div><h3>Trade Dock</h3><a href="https://discord.gg/s2KuV4Scmb">Tell us about a mistake</a></div><p>The site and the calculator, made by a player for other players.</p></li>
   </ul>
@@ -268,22 +268,24 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
 <script>
 {
 const $=i=>document.getElementById(i),MAX=4;
-let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom';
+let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom',source='',fresh=0,timer=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const short=n=>{for(const [u,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=u)return +(n/u).toFixed(2)+s;return String(n)};
 const PICS='dragon kitsune magnet venom control tiger yeti gas dough t-rex spirit mammoth gravity shadow lightning buddha portal pain blizzard phoenix sound creation spider love quake magma ghost light rubber diamond eagle ice sand dark flame spike smoke bomb spring blade spin rocket hellfire-gas fiend-yeti crimson-kitsune parrot werewolf dark-blade fruit-notifier mythical-scrolls legendary-scrolls 2x-mastery 2x-money 2x-boss-drops fruit-storage fast-boats dog-blade rabid-dog-blade meme-meme'.split(' ');
 const OWN={'runic-fiend':'fiend-yeti'};
 const picOf=s=>{if(s in OWN)return OWN[s];const w=s.split('-');return [s,w.at(-1),w[0]].find(n=>PICS.includes(n))||''};
-const img=(p,now)=>`<img class="pic" src="/img/${p}.webp" alt="" width="384" height="384"${now?'':' loading="lazy"'} decoding="async">`;
-const pic=(i,now)=>{const p=picOf(i.slug);return p?img(p,now):`<span class="pic" aria-hidden="true">No picture</span>`};
+const img=(p,now)=>`<img class="pic" src="${esc(p)}" alt="" width="384" height="384"${now?'':' loading="lazy"'} decoding="async">`;
+const src=i=>i.picture||(picOf(i.slug)&&`/img/${picOf(i.slug)}.webp`);
+const pic=(i,now)=>{const p=src(i);return p?img(p,now):`<span class="pic" aria-hidden="true">No picture</span>`};
 const find=s=>items.find(i=>i.slug===s);
+const val=i=>i.range?`${short(i.range[0])} to ${short(i.range[1])}`:short(i.value);
 const dem=i=>i.demand?`Demand ${esc(i.demand)}/10`:'No demand score';
 const full=k=>!example&&trade[k].length>=MAX;
 const by=(a,b)=>b.value-a.value;
 function drawTrade(){
   const lists=trade.map(t=>t.map(find)),[g,r]=lists.map(l=>l.reduce((a,i)=>a+i.value,0));
   $('duel').style.setProperty('--seam',(g+r?Math.max(34,Math.min(66,g/(g+r)*100)):50)+'%');
-  lists.forEach((l,k)=>{const d=l.filter(i=>i.demand),top=[...l].sort(by)[0],p=top&&picOf(top.slug);
+  lists.forEach((l,k)=>{const d=l.filter(i=>i.demand),top=[...l].sort(by)[0],p=top&&src(top);
     $('sum'+k).textContent=short([g,r][k]);
     $('face'+k).innerHTML=p?img(p,1):'';
     $('dem'+k).textContent=d.length?`Demand ${+(d.reduce((s,i)=>s+Number(i.demand),0)/d.length).toFixed(1)}/10`:'';
@@ -306,38 +308,41 @@ function drawList(){
   const rows=items.filter(i=>(!t||i.category===t)&&(i.name+' '+(i.aliases||'')).toLowerCase().includes(q))
     .sort((a,b)=>s==='name'?a.name.localeCompare(b.name):(b[s]||0)-(a[s]||0)||by(a,b));
   $('list').innerHTML=rows.map(i=>{const n=esc(i.name),g=esc(i.slug);
-    return `<li>${pic(i)}<h3>${n}</h3><strong>${short(i.value)}</strong><p${i.demand>=9?' class="hot"':''}>${dem(i)}</p>${i.perm_value&&i.category!=='Permanent'?`<p>Permanent ${short(i.perm_value)}</p>`:''}<div class="act"><button class="g" type="button" data-add="0" data-slug="${g}" aria-label="Give ${n}">Give</button><button class="r" type="button" data-add="1" data-slug="${g}" aria-label="Get ${n}">Get</button></div></li>`}).join('');
+    return `<li>${pic(i)}<h3>${n}</h3><strong>${val(i)}</strong><p${i.demand>=9?' class="hot"':''}>${dem(i)}</p>${i.perm_value&&i.category!=='Permanent'?`<p>Permanent ${short(i.perm_value)}</p>`:''}<div class="act"><button class="g" type="button" data-add="0" data-slug="${g}" aria-label="Give ${n}">Give</button><button class="r" type="button" data-add="1" data-slug="${g}" aria-label="Get ${n}">Get</button></div></li>`}).join('');
   $('list').hidden=!rows.length;$('empty').hidden=rows.length>0;$('empty').textContent='No item matches this search';
 }
 function drawStory(){
   const k=find('kitsune')||items[0];
-  $('eg').innerHTML=pic(k);$('eg-v').textContent=short(k.value);$('eg-d').textContent=k.demand?k.demand+'/10':'No score';
-  $('want').innerHTML=items.filter(i=>i.demand&&/^(Mythical|Legendary|Rare|Uncommon|Common)$/.test(i.category)&&PICS.includes(i.slug==='dragon-east'?'dragon':i.slug)).sort((a,b)=>b.demand-a.demand||by(a,b)).slice(0,7)
+  $('eg').innerHTML=pic(k);$('eg-v').textContent=val(k);$('eg-d').textContent=k.demand?k.demand+'/10':'No score';
+  $('want').innerHTML=items.filter(i=>i.demand&&i.fruit&&src(i)).sort((a,b)=>b.demand-a.demand||by(a,b)).slice(0,7)
     .map(i=>`<li>${pic(i)}<h3>${esc(i.name)}</h3><p>${dem(i)}</p></li>`).join('');
 }
 function drawNear(){
   const m=find(base)||items[0],gap=i=>Math.abs(i.value-m.value);
-  $('base').innerHTML=`${pic(m)}<h3>${esc(m.name)}</h3><p>${short(m.value)}</p><button type="button" data-open="2">Change item</button>`;
+  $('base').innerHTML=`${pic(m)}<h3>${esc(m.name)}</h3><p>${val(m)}</p><button type="button" data-open="2">Change item</button>`;
   $('near').innerHTML=items.filter(i=>i!==m).sort((a,b)=>gap(a)-gap(b)).slice(0,5).sort(by).map(i=>{const p=Math.round((i.value-m.value)/m.value*100);
     return `<li>${pic(i)}<h3>${esc(i.name)}</h3><strong>${short(i.value)}</strong><span class="dem">${i.demand?esc(i.demand)+'/10':''}</span><span>${p?Math.abs(p)+'% '+(p>0?'more':'less'):'Same value'}</span><button type="button" data-try="${esc(i.slug)}" aria-label="Try ${esc(m.name)} for ${esc(i.name)}">Try it</button></li>`}).join('');
 }
 function drawPicks(){
   const q=$('find').value.trim().toLowerCase(),rows=items.filter(i=>(i.name+' '+(i.aliases||'')).toLowerCase().includes(q)).sort((a,b)=>(b.demand||0)-(a.demand||0)||by(a,b));
-  $('picks').innerHTML=rows.map(i=>`<button type="button" data-pick="${esc(i.slug)}">${pic(i)}<b>${esc(i.name)}</b><small>${short(i.value)}</small></button>`).join('')||`<p>${items.length?'No item matches this search':'Values are still loading'}</p>`;
+  $('picks').innerHTML=rows.map(i=>`<button type="button" data-pick="${esc(i.slug)}">${pic(i)}<b>${esc(i.name)}</b><small>${val(i)}</small></button>`).join('')||`<p>${items.length?'No item matches this search':'Values are still loading'}</p>`;
 }
 function openPicker(k){target=Number(k);$('bar').style.setProperty('--c',['var(--give)','var(--get)','var(--gold)'][target]);$('find').value='';$('find').placeholder=['What do you give?','What do you get?','Which item is yours?'][target];drawPicks();$('picker').showModal();$('picks').scrollTop=0;$('find').focus()}
 function add(k,slug){if(example)trade=[[],[]];example=false;if(trade[k].length<MAX)trade[k].push(slug);drawTrade()}
 async function load(){
+  clearTimeout(timer);
   try{
     const a=await fetch('/api/values.json');if(!a.ok)throw Error(a.status);
     const d=await a.json(),when=new Date(d.updatedAt),days=Math.floor((Date.now()-when)/864e5),first=!items.length;items=d.items;
     if(first){for(const c of new Set(items.map(i=>i.category).filter(Boolean)))$('type').add(new Option(c,c));if(example)trade=[['kitsune'],['magnet','venom','tiger']]}
     trade=trade.map(t=>t.filter(find));
-    $('date').textContent='Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
-    drawList();drawTrade();drawStory();drawNear();if($('picker').open)drawPicks();setTimeout(load,18e5);
+    $('date').textContent=d.source==='Gameful'?'Live, checked at '+when.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
+    if(d.source!==source&&source)for(const c of document.querySelectorAll('.credit'))c.innerHTML=d.credit;source=d.source;
+    drawList();drawTrade();drawStory();drawNear();if($('picker').open)drawPicks();fresh=Date.now();timer=setTimeout(load,1e5);
   }catch(e){
     if(!items.length){$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be loaded, trying again in a few seconds'}
-    setTimeout(load,items.length?6e4:5e3);
+    if(source==='Gameful'&&Date.now()-fresh>12e4){items=[];trade=[[],[]];$('list').innerHTML=$('want').innerHTML=$('near').innerHTML='';$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be refreshed, trying again in a few seconds';$('date').textContent='';drawTrade()}
+    timer=setTimeout(load,items.length?1e4:5e3);
   }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');
@@ -357,6 +362,7 @@ for(const i of ['search','type','sort'])$(i).addEventListener('input',()=>{drawL
 $('find').addEventListener('input',drawPicks);
 $('find').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('find').value){e.preventDefault();$('picks').querySelector('button')?.click()}});
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;mini()}).observe($('calculator'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fresh>1e5)load()});
 drawTrade();load();
 }
 </script>
