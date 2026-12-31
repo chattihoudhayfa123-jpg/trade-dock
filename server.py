@@ -95,7 +95,7 @@ class Gameful:
         self.lock = threading.Lock()
         self.body, self.credit, self.etag, self.pictures = None, "", None, {}
         self.asked, self.wait_until, self.status = 0.0, 0.0, None
-        self.loaded, self.few = {}, threading.Semaphore(3)
+        self.loaded, self.few, self.limits = {}, threading.Semaphore(3), []
 
     def say(self, status):
         if status != self.status:  # une ligne par changement, sans la cle ni les values
@@ -109,6 +109,7 @@ class Gameful:
         try:
             with urllib.request.urlopen(urllib.request.Request(GAMEFUL_URL, headers=headers), timeout=12) as reply:
                 answer, etag = json.load(reply), reply.headers.get("ETag")
+                limits = [f"{k}: {v}" for k, v in reply.headers.items() if "ratelimit" in k.lower()]
         except urllib.error.HTTPError as error:
             if error.code != 304:
                 raise
@@ -125,6 +126,9 @@ class Gameful:
             self.body = as_json(items, "Gameful", now, credit)
             self.credit, self.etag, self.pictures = credit, etag, pictures
             self.say(f"ok, {len(answer['items'])} objets, {len(items)} values, {len(pictures)} images")
+            if limits and not self.limits:  # une fois : dit si la cle est d'essai ou definitive
+                print("limites :", " | ".join(limits), flush=True)
+            self.limits = self.limits or limits
         self.asked = time.monotonic()
 
     def get(self):
