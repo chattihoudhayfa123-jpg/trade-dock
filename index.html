@@ -269,7 +269,7 @@ h1{grid-area:3/1/4/2;font-size:clamp(42px,13vw,72px);margin-top:-76px;padding:16
 <script>
 {
 const $=i=>document.getElementById(i),MAX=4;
-let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom',source='',fresh=0,timer=0;
+let items=[],trade=[[],[]],example=true,target=0,seen=true,base='venom',source='',fresh=0,timer=0,tag='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const short=n=>{for(const [u,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=u)return +(n/u).toFixed(2)+s;return String(n)};
 const PICS='dragon kitsune magnet venom control tiger yeti gas dough t-rex spirit mammoth gravity shadow lightning buddha portal pain blizzard phoenix sound creation spider love quake magma ghost light rubber diamond eagle ice sand dark flame spike smoke bomb spring blade spin rocket hellfire-gas fiend-yeti crimson-kitsune parrot werewolf dark-blade fruit-notifier mythical-scrolls legendary-scrolls 2x-mastery 2x-money 2x-boss-drops fruit-storage fast-boats dog-blade rabid-dog-blade meme-meme'.split(' ');
@@ -330,19 +330,22 @@ function drawPicks(){
 }
 function openPicker(k){target=Number(k);$('bar').style.setProperty('--c',['var(--give)','var(--get)','var(--gold)'][target]);$('find').value='';$('find').placeholder=['What do you give?','What do you get?','Which item is yours?'][target];drawPicks();$('picker').showModal();$('picks').scrollTop=0;$('find').focus()}
 function add(k,slug){if(example)trade=[[],[]];example=false;if(trade[k].length<MAX)trade[k].push(slug);drawTrade()}
+const checked=t=>'Live, checked at '+t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 async function load(){
   clearTimeout(timer);
   try{
-    const a=await fetch('/api/values.json');if(!a.ok)throw Error(a.status);
-    const d=await a.json(),when=new Date(d.updatedAt),days=Math.floor((Date.now()-when)/864e5),first=!items.length;items=d.items;
+    const a=await fetch('/api/values.json',tag&&items.length?{headers:{'If-None-Match':tag}}:{});
+    if(a.status===304){fresh=Date.now();if(source==='Gameful')$('date').textContent=checked(new Date());timer=setTimeout(load,3e4);return}
+    if(!a.ok)throw Error(a.status);
+    const d=await a.json(),when=new Date(d.updatedAt),days=Math.floor((Date.now()-when)/864e5),first=!items.length;items=d.items;tag=a.headers.get('ETag')||'';
     if(first){for(const c of new Set(items.map(i=>i.category).filter(Boolean)))$('type').add(new Option(c,c));if(example)trade=[['kitsune'],['magnet','venom','tiger']]}
     trade=trade.map(t=>t.filter(find));
-    $('date').textContent=d.source==='Gameful'?'Live, checked at '+when.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
+    $('date').textContent=d.source==='Gameful'?checked(when):'Updated '+when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(days>3?`, ${days} days ago. Check recent trades too.`:'');
     if(d.source!==source&&source)for(const c of document.querySelectorAll('.credit'))c.innerHTML=d.credit;source=d.source;
-    drawList();drawTrade();drawStory();drawNear();if($('picker').open)drawPicks();fresh=Date.now();timer=setTimeout(load,1e5);
+    drawList();drawTrade();drawStory();drawNear();if($('picker').open)drawPicks();fresh=Date.now();timer=setTimeout(load,3e4);
   }catch(e){
     if(!items.length){$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be loaded, trying again in a few seconds'}
-    if(source==='Gameful'&&Date.now()-fresh>12e4){items=[];trade=[[],[]];$('list').innerHTML=$('want').innerHTML=$('near').innerHTML='';$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be refreshed, trying again in a few seconds';$('date').textContent='';drawTrade()}
+    if(source==='Gameful'&&Date.now()-fresh>5e4){items=[];trade=[[],[]];$('list').innerHTML=$('want').innerHTML=$('near').innerHTML='';$('list').hidden=true;$('empty').hidden=false;$('empty').textContent='Values could not be refreshed, trying again in a few seconds';$('date').textContent='';drawTrade()}
     timer=setTimeout(load,items.length?1e4:5e3);
   }
 }
@@ -363,7 +366,7 @@ for(const i of ['search','type','sort'])$(i).addEventListener('input',()=>{drawL
 $('find').addEventListener('input',drawPicks);
 $('find').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('find').value){e.preventDefault();$('picks').querySelector('button')?.click()}});
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;mini()}).observe($('calculator'));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fresh>1e5)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-fresh>3e4)load()});
 drawTrade();load();
 }
 </script>

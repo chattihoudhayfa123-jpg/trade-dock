@@ -10,6 +10,7 @@ variable d'environnement GAMEFUL_API_KEY. Regles : https://gameful.com/developer
 Sans cle, ou si Gameful ne repond pas, le site montre FruitTradeCalc et le dit.
 En ligne, l'hebergeur donne le port dans la variable PORT.
 """
+import hashlib
 import html
 import json
 import os
@@ -25,8 +26,9 @@ from pathlib import Path
 GAMEFUL_URL = "https://api.gameful.com/v1/games/blox-fruits/items"
 GAMEFUL_KEY = os.environ.get("GAMEFUL_API_KEY", "").strip()
 PICTURE_HOST = "https://gameful.com/"
-# La page et le bot gardent ensuite leur copie 2 minutes au plus : moins de 5 minutes en tout.
-FRESH_S, MAX_HOLD_S, RETRY_S = 150, 170, 60
+# La page et le bot gardent ensuite leur copie 1 minute au plus : moins de 5 minutes en tout.
+FRESH_S, MAX_HOLD_S, RETRY_S = 30, 230, 60
+SPARE = 300  # demandes de la journee a partir desquelles on ralentit, pour tenir jusqu'a minuit
 BACKUP_URL = "https://ftc-live-api.xuhp630.workers.dev/api/values.json"
 BACKUP_PERIOD_S = 30 * 60
 BACKUP_CREDIT = '<p>Values from <a href="https://fruittradecalc.org">FruitTradeCalc</a></p>'
@@ -88,6 +90,11 @@ def convert(answer):
     return items, pictures
 
 
+def tag_of(items):
+    """Change seulement quand une value, une demande ou un objet change."""
+    return '"' + hashlib.sha256(json.dumps(items).encode()).hexdigest()[:20] + '"'
+
+
 class Gameful:
     """Demande la liste seulement quand quelqu'un en a besoin."""
 
@@ -96,11 +103,18 @@ class Gameful:
         self.body, self.credit, self.etag, self.pictures = None, "", None, {}
         self.asked, self.wait_until, self.status = 0.0, 0.0, None
         self.loaded, self.few, self.limits = {}, threading.Semaphore(3), []
+        self.tag, self.pace = "", FRESH_S
 
     def say(self, status):
         if status != self.status:  # une ligne par changement, sans la cle ni les values
             self.status = status
             print("gameful :", status, flush=True)
+
+    def slow_down(self, headers):
+        """Une demande toutes les 30 secondes, moins souvent s'il en reste peu pour la journee."""
+        day = re.search(r'"day";r=(\d+);t=(\d+)', headers.get("RateLimit") or "")
+        left, seconds = map(int, day.groups()) if day else (0, 0)
+        self.pace = FRESH_S if left > SPARE else max(FRESH_S, seconds / max(left, 1)) if day else 150
 
     def ask(self):
         headers = {"Authorization": f"Bearer {GAMEFUL_KEY}", "User-Agent": AGENT}
@@ -109,10 +123,12 @@ class Gameful:
         try:
             with urllib.request.urlopen(urllib.request.Request(GAMEFUL_URL, headers=headers), timeout=12) as reply:
                 answer, etag = json.load(reply), reply.headers.get("ETag")
+                self.slow_down(reply.headers)
                 limits = [f"{k}: {v}" for k, v in reply.headers.items() if "ratelimit" in k.lower()]
         except urllib.error.HTTPError as error:
             if error.code != 304:
                 raise
+            self.slow_down(error.headers)
             error.close()
             answer = None
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -124,7 +140,7 @@ class Gameful:
             url = url if re.match(r"https://([\w-]+\.)*(gameful|bloxfruitsvalues)\.com(/|$)", url) else PICTURE_HOST
             credit = f'<p class="gameful-credit">Values from <a href="{html.escape(url)}">Gameful</a></p>'
             self.body = as_json(items, "Gameful", now, credit)
-            self.credit, self.etag, self.pictures = credit, etag, pictures
+            self.credit, self.etag, self.pictures, self.tag = credit, etag, pictures, tag_of(items)
             self.say(f"ok, {len(answer['items'])} objets, {len(items)} values, {len(pictures)} images")
             if limits and not self.limits:  # une fois : dit si la cle est d'essai ou definitive
                 print("limites :", " | ".join(limits), flush=True)
@@ -132,12 +148,12 @@ class Gameful:
         self.asked = time.monotonic()
 
     def get(self):
-        """(json, credit), ou None si Gameful n'a pas de reponse assez recente."""
+        """(json, credit, marque), ou None si Gameful n'a pas de reponse assez recente."""
         if not GAMEFUL_KEY:
             return None
         with self.lock:
             now = time.monotonic()
-            if (not self.body or now - self.asked > FRESH_S) and now >= self.wait_until:
+            if (not self.body or now - self.asked > self.pace) and now >= self.wait_until:
                 try:
                     self.ask()
                 except urllib.error.HTTPError as error:
@@ -153,7 +169,7 @@ class Gameful:
                     self.say(f"panne {type(error).__name__}")
             if self.body and time.monotonic() - self.asked > MAX_HOLD_S:
                 self.body, self.credit, self.etag = None, "", None
-            return (self.body, self.credit) if self.body else None
+            return (self.body, self.credit, self.tag) if self.body else None
 
     def picture(self, key):
         """Image d'un objet de la liste : les navigateurs ne peuvent pas la prendre eux-memes."""
@@ -179,7 +195,7 @@ class Backup:
     """FruitTradeCalc : API ouverte, relue toutes les 30 minutes au plus."""
 
     def __init__(self):
-        self.lock, self.body, self.next = threading.Lock(), None, 0.0
+        self.lock, self.body, self.next, self.tag = threading.Lock(), None, 0.0, ""
 
     def get(self):
         with self.lock:
@@ -193,11 +209,12 @@ class Backup:
                     for item in items:
                         item["fruit"] = item["category"] in fruits
                     self.body = as_json(items, "FruitTradeCalc", data["updatedAt"], BACKUP_CREDIT)
+                    self.tag = tag_of(items)
                     self.next = time.monotonic() + BACKUP_PERIOD_S
                 except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                     print("secours : panne", type(error).__name__, flush=True)  # on garde la derniere liste
                     self.next = time.monotonic() + RETRY_S
-            return (self.body, BACKUP_CREDIT) if self.body else None
+            return (self.body, BACKUP_CREDIT, self.tag) if self.body else None
 
 
 gameful, backup = Gameful(), Backup()
@@ -218,8 +235,10 @@ class Site(BaseHTTPRequestHandler):
             self.reply(200, *FILES[path], "public, max-age=86400")
         elif path == "/api/values.json":
             found = current()
-            if found:
-                self.reply(200, "application/json; charset=utf-8", found[0], "no-store")
+            if found and self.headers.get("If-None-Match") == found[2]:
+                self.reply(304, None, b"", "no-store", found[2])  # rien n'a change
+            elif found:
+                self.reply(200, "application/json; charset=utf-8", found[0], "no-store", found[2])
             else:
                 self.reply(503, "application/json", b'{"error": "values not loaded yet"}')
         elif path.startswith("/pic/"):
@@ -233,10 +252,13 @@ class Site(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
-    def reply(self, code, kind, body, cache="no-cache"):
+    def reply(self, code, kind, body, cache="no-cache", tag=None):
         self.send_response(code)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
+        if kind:
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+        if tag:
+            self.send_header("ETag", tag)
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
