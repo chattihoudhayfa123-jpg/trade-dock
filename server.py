@@ -235,7 +235,7 @@ class Site(BaseHTTPRequestHandler):
             self.reply(200, *FILES[path], "public, max-age=86400")
         elif path == "/api/values.json":
             found = current()
-            if found and self.headers.get("If-None-Match") == found[2]:
+            if found and (self.headers.get("If-None-Match") or "").removeprefix("W/") == found[2]:
                 self.reply(304, None, b"", "no-store", found[2])  # rien n'a change
             elif found:
                 self.reply(200, "application/json; charset=utf-8", found[0], "no-store", found[2])
